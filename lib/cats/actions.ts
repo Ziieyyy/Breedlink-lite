@@ -136,9 +136,8 @@ export async function updateCat(formData: FormData): Promise<void | ActionResult
         ...values,
         photo_url: photoUrl,
         vaccination_cert_url: certPath ?? existing.vaccination_cert_url,
-        // Replacing the certificate re-enters the verification queue, unless
-        // the current one was rejected (already back in a reviewable state).
-        ...(certPath && existing.vaccination_status === "verified" ? { vaccination_status: "pending" } : {}),
+        // Any new certificate upload re-enters the verification queue.
+        ...(certPath ? { vaccination_status: "pending" } : {}),
       })
       .eq("id", catId);
 
