@@ -9,7 +9,7 @@ import { BREEDS, STATES } from "@/lib/cats/constants";
 export const instant = false;
 
 type DiscoverPageProps = {
-  searchParams: Promise<{ breed?: string; sex?: string; state?: string }>;
+  searchParams: Promise<{ breed?: string; sex?: string; state?: string; cat?: string }>;
 };
 
 export default async function DiscoverPage({ searchParams }: DiscoverPageProps) {
@@ -24,7 +24,8 @@ export default async function DiscoverPage({ searchParams }: DiscoverPageProps) 
     .eq("is_active", true)
     .order("created_at", { ascending: true });
 
-  const viewerCat = myCats?.[0] ?? null;
+  const viewerCat =
+    myCats?.find((cat) => cat.id === params.cat) ?? myCats?.[0] ?? null;
 
   let query = supabase
     .from("cats")
@@ -65,6 +66,25 @@ export default async function DiscoverPage({ searchParams }: DiscoverPageProps) 
         ) : null}
 
         <form method="get" className="mt-6 flex flex-wrap items-end gap-3">
+          {myCats && myCats.length > 1 ? (
+            <div>
+              <label htmlFor="cat" className="mb-1 block text-xs font-medium text-[#6b7480]">
+                Matching for
+              </label>
+              <select
+                id="cat"
+                name="cat"
+                defaultValue={viewerCat.id}
+                className="rounded-lg border border-[#d6cfc3] bg-white px-3 py-2 text-sm"
+              >
+                {myCats.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
           <div>
             <label htmlFor="breed" className="mb-1 block text-xs font-medium text-[#6b7480]">
               Breed
