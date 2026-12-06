@@ -60,13 +60,16 @@ export async function respondToRequest(formData: FormData): Promise<void> {
   if (!["accepted", "declined", "cancelled"].includes(decision)) return;
 
   const supabase = await createClient();
+  // Only a pending request may transition; final states are terminal so a
+  // declined or cancelled request can never be revived by a crafted POST.
   await supabase
     .from("match_requests")
     .update({
       status: decision,
-      responded_at: decision === "pending" ? null : new Date().toISOString(),
+      responded_at: new Date().toISOString(),
     })
     .eq("id", requestId)
+    .eq("status", "pending")
     // Only the recipient may accept/decline; only the sender may cancel.
     .eq(decision === "cancelled" ? "from_owner_id" : "to_owner_id", session.userId);
 
