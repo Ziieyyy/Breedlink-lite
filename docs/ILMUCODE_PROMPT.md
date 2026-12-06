@@ -1,6 +1,6 @@
 # ILMUcode Kickoff Prompt — BreedLink Lite
 
-Copy everything below the line into ILMUcode after opening the new empty repository.
+Copy everything below the line into ILMUcode after opening this repository.
 
 ---
 

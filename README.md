@@ -87,7 +87,7 @@ Added by the seed script in M7:
 
 This repository is a new web implementation written during Build Week. The problem and domain research come from the team's 2026 diploma final-year project, BreedLink. The submitted build is not a copy of the old React Native codebase.
 
-It is built with ILMUcode as required by the hackathon terms.
+The substantive build is done with ILMUcode as required by the hackathon terms. The M0 repository scaffold was prepared before opening the project in ILMUcode; see [`docs/ILMUCODE_LOG.md`](docs/ILMUCODE_LOG.md).
 
 ## Submission
 
