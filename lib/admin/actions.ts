@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/auth/guards";
 
@@ -47,6 +47,8 @@ export async function reviewCertificate(
   revalidatePath("/dashboard");
   revalidatePath("/discover");
   revalidatePath(`/cats/${catId}`);
+  // Re-run the current route so the reviewed card leaves the queue in place.
+  refresh();
 }
 
 export async function reviewCertificateAction(formData: FormData): Promise<void> {

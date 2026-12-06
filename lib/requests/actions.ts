@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/auth/guards";
@@ -71,8 +71,6 @@ export async function respondToRequest(formData: FormData): Promise<void> {
     .or(`to_owner_id.eq.${session.userId},from_owner_id.eq.${session.userId}`);
 
   revalidatePath("/requests");
-}
-
-export async function respondActionWrapper(formData: FormData): Promise<void> {
-  await respondToRequest(formData);
+  // Re-run the current route so the badge and request status update in place.
+  refresh();
 }

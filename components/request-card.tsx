@@ -1,6 +1,6 @@
 import { RequestBadge } from "@/components/status-badge";
 import { SubmitButton } from "@/components/submit-button";
-import { respondActionWrapper } from "@/lib/requests/actions";
+import { respondToRequest } from "@/lib/requests/actions";
 import type { Cat, MatchRequest } from "@/lib/types";
 
 export type RequestCat = Pick<Cat, "id" | "name" | "breed" | "sex" | "photo_url">;
@@ -63,7 +63,7 @@ export function RequestCard({ request, fromCat, toCat, viewerId }: RequestCardPr
 
       {request.status === "pending" && isRecipient ? (
         <div className="mt-3 flex gap-2">
-          <form action={respondActionWrapper}>
+          <form action={respondToRequest}>
             <input type="hidden" name="request_id" value={request.id} />
             <input type="hidden" name="decision" value="accepted" />
             <SubmitButton
@@ -73,7 +73,7 @@ export function RequestCard({ request, fromCat, toCat, viewerId }: RequestCardPr
               Accept
             </SubmitButton>
           </form>
-          <form action={respondActionWrapper}>
+          <form action={respondToRequest}>
             <input type="hidden" name="request_id" value={request.id} />
             <input type="hidden" name="decision" value="declined" />
             <SubmitButton
@@ -87,7 +87,7 @@ export function RequestCard({ request, fromCat, toCat, viewerId }: RequestCardPr
       ) : null}
 
       {request.status === "pending" && isSender ? (
-        <form action={respondActionWrapper} className="mt-3">
+        <form action={respondToRequest} className="mt-3">
           <input type="hidden" name="request_id" value={request.id} />
           <input type="hidden" name="decision" value="cancelled" />
           <SubmitButton

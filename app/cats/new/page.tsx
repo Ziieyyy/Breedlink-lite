@@ -9,7 +9,7 @@ export default async function NewCatPage() {
 
   return (
     <div className="min-h-screen bg-[#f7f4ef]">
-      <Navbar email={session.email} isAdmin={session.profile?.role === "admin"} />
+      <Navbar email={session.email} isAdmin={session.profile?.role === "admin"} userId={session.userId} />
 
       <main className="mx-auto max-w-2xl px-4 py-8">
         <h1 className="text-xl font-semibold text-[#1f2933]">Add a new cat</h1>

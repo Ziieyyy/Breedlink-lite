@@ -23,7 +23,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-[#f7f4ef]">
-      <Navbar email={session.email} isAdmin={session.profile?.role === "admin"} />
+      <Navbar email={session.email} isAdmin={session.profile?.role === "admin"} userId={session.userId} />
 
       <main className="mx-auto max-w-6xl px-4 py-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">

@@ -31,7 +31,7 @@ export default async function AdminVerificationsPage() {
   if (session.profile?.role !== "admin") {
     return (
       <div className="min-h-screen bg-[#f7f4ef]">
-        <Navbar email={session.email} isAdmin={false} />
+        <Navbar email={session.email} isAdmin={false} userId={session.userId} />
 
         <main className="mx-auto flex max-w-4xl flex-col items-center px-4 py-16 text-center">
           <span aria-hidden className="mb-3 text-3xl">
@@ -78,7 +78,7 @@ export default async function AdminVerificationsPage() {
 
   return (
     <div className="min-h-screen bg-[#f7f4ef]">
-      <Navbar email={session.email} isAdmin />
+      <Navbar email={session.email} isAdmin userId={session.userId} />
 
       <main className="mx-auto max-w-4xl px-4 py-8">
         <h1 className="text-xl font-semibold text-[#1f2933]">Verification queue</h1>

@@ -47,7 +47,7 @@ export default async function DiscoverPage({ searchParams }: DiscoverPageProps) 
 
   return (
     <div className="min-h-screen bg-[#f7f4ef]">
-      <Navbar email={session.email} isAdmin={session.profile?.role === "admin"} />
+      <Navbar email={session.email} isAdmin={session.profile?.role === "admin"} userId={session.userId} />
 
       <main className="mx-auto max-w-6xl px-4 py-8">
         <h1 className="text-xl font-semibold text-[#1f2933]">Discover verified cats</h1>
