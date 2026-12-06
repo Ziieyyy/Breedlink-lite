@@ -23,10 +23,11 @@ export default async function RequestsPage({ searchParams }: RequestsPageProps) 
     .or(`from_owner_id.eq.${session.userId},to_owner_id.eq.${session.userId}`)
     .order("created_at", { ascending: false });
 
-  const all = requests ?? [];
-  const visible = tab === "sent"
-    ? all.filter((r) => r.from_owner_id === session.userId)
-    : all.filter((r) => r.to_owner_id === session.userId);
+  const all = (requests ?? []).filter((r) =>
+    tab === "sent"
+      ? r.from_owner_id === session.userId && !r.dismissed_from
+      : r.to_owner_id === session.userId && !r.dismissed_to
+  );
 
   // Unverified cats are hidden by RLS, so fetch request cats through the
   // security-definer RPC instead of querying the cats table directly.
@@ -64,9 +65,9 @@ export default async function RequestsPage({ searchParams }: RequestsPageProps) 
           </Link>
         </div>
 
-        {visible.length > 0 ? (
+        {all.length > 0 ? (
           <div className="space-y-4">
-            {visible.map((request) => (
+            {all.map((request) => (
               <RequestCard
                 key={request.id}
                 request={request}

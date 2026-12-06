@@ -1,6 +1,6 @@
 import { RequestBadge } from "@/components/status-badge";
 import { SubmitButton } from "@/components/submit-button";
-import { respondToRequest } from "@/lib/requests/actions";
+import { respondToRequest, dismissRequest } from "@/lib/requests/actions";
 import type { Cat, MatchRequest } from "@/lib/types";
 
 export type RequestCat = Pick<Cat, "id" | "name" | "breed" | "sex" | "photo_url">;
@@ -103,6 +103,19 @@ export function RequestCard({ request, fromCat, toCat, viewerId }: RequestCardPr
         <div className="mt-3">
           <ContactDetails requestId={request.id} />
         </div>
+      ) : null}
+
+      {request.status !== "pending" ? (
+        <form action={dismissRequest} className="mt-3">
+          <input type="hidden" name="request_id" value={request.id} />
+          <input type="hidden" name="role" value={isSender ? "sender" : "recipient"} />
+          <SubmitButton
+            pendingLabel="Removing…"
+            className="rounded-lg border border-transparent px-3 py-1.5 text-xs font-medium text-[#8a929c] hover:bg-[#f6f3ec] hover:text-[#5b6470] disabled:opacity-60"
+          >
+            Remove from list
+          </SubmitButton>
+        </form>
       ) : null}
     </div>
   );
