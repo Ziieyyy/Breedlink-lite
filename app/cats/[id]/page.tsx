@@ -7,6 +7,7 @@ import { deactivateCatAction } from "@/lib/cats/actions";
 import { getSession } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 import { calculateAge } from "@/lib/cat-utils";
+import { computeMatchScore } from "@/lib/match-score";
 
 export const instant = false;
 
@@ -25,6 +26,20 @@ export default async function CatDetailPage({ params }: CatDetailPageProps) {
   const isOwner = session?.userId === cat.owner_id;
   const isAdmin = session?.profile?.role === "admin";
   const publicPhoto = cat.photo_url;
+
+  let viewerCat = null;
+  if (session && !isOwner) {
+    const { data: myCats } = await supabase
+      .from("cats")
+      .select("*")
+      .eq("owner_id", session.userId)
+      .eq("is_active", true)
+      .order("created_at", { ascending: true })
+      .limit(1);
+    viewerCat = myCats?.[0] ?? null;
+  }
+
+  const match = viewerCat ? computeMatchScore(viewerCat, cat) : null;
 
   return (
     <div className="min-h-screen bg-[#f7f4ef]">
@@ -79,6 +94,27 @@ export default async function CatDetailPage({ params }: CatDetailPageProps) {
 
             {cat.description ? (
               <p className="mt-4 whitespace-pre-line text-sm leading-6 text-[#4b5563]">{cat.description}</p>
+            ) : null}
+
+            {match ? (
+              <div className="mt-5 rounded-xl bg-[#f6f3ec] p-4">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-medium text-[#1f2933]">
+                    Compatibility with {viewerCat!.name}
+                  </span>
+                  <span className="font-semibold text-[#1f2933]">{match.score}%</span>
+                </div>
+                <div className="mt-2 h-2 rounded-full bg-[#e7e0d5]">
+                  <div className="h-2 rounded-full bg-[#1f2933]" style={{ width: `${match.score}%` }} />
+                </div>
+                {match.reasons.length > 0 ? (
+                  <p className="mt-2 text-xs text-[#6b7480]">{match.reasons.join(" · ")}</p>
+                ) : (
+                  <p className="mt-2 text-xs text-[#6b7480]">
+                    Different breed and location — a lower, but still possible, match.
+                  </p>
+                )}
+              </div>
             ) : null}
 
             {isOwner ? (
