@@ -3,6 +3,7 @@ import { Navbar } from "@/components/navbar";
 import { RequestCard } from "@/components/request-card";
 import { requireProfile } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
+import type { RequestCat } from "@/components/request-card";
 
 export const instant = false;
 
@@ -27,11 +28,15 @@ export default async function RequestsPage({ searchParams }: RequestsPageProps) 
     ? all.filter((r) => r.from_owner_id === session.userId)
     : all.filter((r) => r.to_owner_id === session.userId);
 
-  const catIds = new Set(all.flatMap((r) => [r.from_cat_id, r.to_cat_id]));
-  const { data: cats } = catIds.size
-    ? await supabase.from("cats").select("*").in("id", [...catIds])
-    : { data: [] as never[] };
-  const catMap = new Map((cats ?? []).map((c) => [c.id, c]));
+  // Unverified cats are hidden by RLS, so fetch request cats through the
+  // security-definer RPC instead of querying the cats table directly.
+  const requestIds = all.map((r) => r.id);
+  const { data: requestCats } = requestIds.length
+    ? await supabase.rpc("get_request_cats", { p_request_ids: requestIds })
+    : { data: [] };
+  const catMap = new Map(
+    ((requestCats ?? []) as RequestCat[]).map((c) => [c.id as string, c])
+  );
 
   return (
     <div className="min-h-screen bg-[#f7f4ef]">

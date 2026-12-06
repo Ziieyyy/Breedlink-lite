@@ -3,10 +3,12 @@ import { SubmitButton } from "@/components/submit-button";
 import { respondActionWrapper } from "@/lib/requests/actions";
 import type { Cat, MatchRequest } from "@/lib/types";
 
+export type RequestCat = Pick<Cat, "id" | "name" | "breed" | "sex" | "photo_url">;
+
 type RequestCardProps = {
   request: MatchRequest;
-  fromCat: Cat | null;
-  toCat: Cat | null;
+  fromCat: RequestCat | null;
+  toCat: RequestCat | null;
   viewerId: string;
 };
 
