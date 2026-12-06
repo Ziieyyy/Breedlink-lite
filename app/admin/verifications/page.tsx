@@ -1,13 +1,52 @@
 import Image from "next/image";
 import { Navbar } from "@/components/navbar";
 import { reviewCertificateAction } from "@/lib/admin/actions";
-import { requireAdmin } from "@/lib/auth/guards";
+import { requireProfile } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 
 export const instant = false;
 
+function ExternalLinkIcon() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 16 16"
+      className="ml-1 inline h-3.5 w-3.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M6 3h5a2 2 0 0 1 2 2v5" />
+      <path d="M13 3 7.5 8.5" />
+      <path d="M10.5 13H5a2 2 0 0 1-2-2V5.5" />
+    </svg>
+  );
+}
+
 export default async function AdminVerificationsPage() {
-  const session = await requireAdmin();
+  const session = await requireProfile();
+
+  if (session.profile?.role !== "admin") {
+    return (
+      <div className="min-h-screen bg-[#f7f4ef]">
+        <Navbar email={session.email} isAdmin={false} />
+
+        <main className="mx-auto flex max-w-4xl flex-col items-center px-4 py-16 text-center">
+          <span aria-hidden className="mb-3 text-3xl">
+            🔒
+          </span>
+          <h1 className="text-xl font-semibold text-[#1f2933]">Admins only</h1>
+          <p className="mt-1 max-w-md text-sm text-[#6b7480]">
+            Only BreedLink admins can review vaccination certificates. If you
+            believe you should have access, contact the team.
+          </p>
+        </main>
+      </div>
+    );
+  }
+
   const supabase = await createClient();
 
   const { data: pendingCats } = await supabase
@@ -98,7 +137,8 @@ export default async function AdminVerificationsPage() {
                           : "pointer-events-none border-[#d6cfc3] bg-[#f6f3ec] text-[#8a929c]"
                       }`}
                     >
-                      View certificate ↗
+                      View certificate
+                      <ExternalLinkIcon />
                     </a>
 
                     <form action={reviewCertificateAction} className="flex gap-2">

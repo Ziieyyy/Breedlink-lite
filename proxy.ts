@@ -1,6 +1,17 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+// Routes that require a signed-in user. Everything else (landing, login,
+// auth callback, unknown paths) is left alone so unknown routes 404 properly.
+const PROTECTED_PREFIXES = [
+  "/dashboard",
+  "/discover",
+  "/requests",
+  "/cats",
+  "/admin",
+  "/onboarding",
+];
+
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -32,10 +43,9 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
-  const isProtected =
-    !pathname.startsWith("/login") &&
-    !pathname.startsWith("/auth") &&
-    pathname !== "/";
+  const isProtected = PROTECTED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
 
   if (!user && isProtected) {
     const url = request.nextUrl.clone();
@@ -49,6 +59,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|cats/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icon.svg|cats/).*)",
   ],
 };

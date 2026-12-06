@@ -138,10 +138,13 @@ async function main() {
 
   console.log("Uploading certificate placeholders…");
   const adminId = userIds.get("admin@breedlink.example.com")!;
-  const certPath = `${adminId}/cert-seed.png`;
+  const certPath = `${adminId}/cert-seed.svg`;
   const { error: certError } = await supabase.storage
     .from("vaccination-certs")
-    .upload(certPath, await readFile("public/cats/mochi.svg"), { upsert: true });
+    .upload(certPath, await readFile("public/cats/mochi.svg"), {
+      upsert: true,
+      contentType: "image/svg+xml",
+    });
   if (certError) throw new Error(`Certificate upload failed: ${certError.message}`);
 
   console.log("Creating cats…");

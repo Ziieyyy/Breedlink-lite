@@ -1,4 +1,5 @@
 import { RequestBadge } from "@/components/status-badge";
+import { SubmitButton } from "@/components/submit-button";
 import { respondActionWrapper } from "@/lib/requests/actions";
 import type { Cat, MatchRequest } from "@/lib/types";
 
@@ -63,22 +64,22 @@ export function RequestCard({ request, fromCat, toCat, viewerId }: RequestCardPr
           <form action={respondActionWrapper}>
             <input type="hidden" name="request_id" value={request.id} />
             <input type="hidden" name="decision" value="accepted" />
-            <button
-              type="submit"
-              className="rounded-lg bg-[#06603a] px-4 py-1.5 text-sm font-medium text-white hover:bg-[#05492e]"
+            <SubmitButton
+              pendingLabel="Accepting…"
+              className="rounded-lg bg-[#06603a] px-4 py-1.5 text-sm font-medium text-white hover:bg-[#05492e] disabled:opacity-60"
             >
               Accept
-            </button>
+            </SubmitButton>
           </form>
           <form action={respondActionWrapper}>
             <input type="hidden" name="request_id" value={request.id} />
             <input type="hidden" name="decision" value="declined" />
-            <button
-              type="submit"
-              className="rounded-lg border border-[#d6cfc3] bg-white px-4 py-1.5 text-sm font-medium text-[#991b1b] hover:bg-[#fdf6f6]"
+            <SubmitButton
+              pendingLabel="Declining…"
+              className="rounded-lg border border-[#d6cfc3] bg-white px-4 py-1.5 text-sm font-medium text-[#991b1b] hover:bg-[#fdf6f6] disabled:opacity-60"
             >
               Decline
-            </button>
+            </SubmitButton>
           </form>
         </div>
       ) : null}
@@ -87,12 +88,12 @@ export function RequestCard({ request, fromCat, toCat, viewerId }: RequestCardPr
         <form action={respondActionWrapper} className="mt-3">
           <input type="hidden" name="request_id" value={request.id} />
           <input type="hidden" name="decision" value="cancelled" />
-          <button
-            type="submit"
-            className="rounded-lg border border-[#d6cfc3] bg-white px-4 py-1.5 text-sm font-medium text-[#5b6470] hover:bg-[#f6f3ec]"
+          <SubmitButton
+            pendingLabel="Cancelling…"
+            className="rounded-lg border border-[#d6cfc3] bg-white px-4 py-1.5 text-sm font-medium text-[#5b6470] hover:bg-[#f6f3ec] disabled:opacity-60"
           >
             Cancel request
-          </button>
+          </SubmitButton>
         </form>
       ) : null}
 
