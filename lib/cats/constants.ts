@@ -1,0 +1,33 @@
+export const BREEDS = [
+  "Persian",
+  "Maine Coon",
+  "British Shorthair",
+  "Ragdoll",
+  "Siamese",
+  "Domestic Shorthair",
+  "Bengal",
+  "Norwegian Forest Cat",
+  "Abyssinian",
+  "Scottish Fold",
+  "Sphynx",
+  "Other",
+];
+
+export const STATES = [
+  "Johor",
+  "Kedah",
+  "Kelantan",
+  "Kuala Lumpur",
+  "Labuan",
+  "Melaka",
+  "Negeri Sembilan",
+  "Pahang",
+  "Penang",
+  "Perak",
+  "Perlis",
+  "Putrajaya",
+  "Sabah",
+  "Sarawak",
+  "Selangor",
+  "Terengganu",
+];
