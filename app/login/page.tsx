@@ -28,7 +28,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         <div className="rounded-2xl border border-[#e3ddd3] bg-white p-6 shadow-sm sm:p-8">
           <div className="mb-6 grid grid-cols-2 gap-1 rounded-lg bg-[#f1ede5] p-1">
             <Link
-              href={isSignup ? "/login?mode=signup" : "/login"}
+              href={nextPath !== "/dashboard" ? `/login?next=${encodeURIComponent(nextPath)}` : "/login"}
               replace
               className={`rounded-md px-3 py-2 text-center text-sm font-medium ${
                 !isSignup ? "bg-white text-[#1f2933] shadow-sm" : "text-[#6b7480]"
@@ -37,7 +37,11 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               Log in
             </Link>
             <Link
-              href="/login?mode=signup"
+              href={
+                nextPath !== "/dashboard"
+                  ? `/login?mode=signup&next=${encodeURIComponent(nextPath)}`
+                  : "/login?mode=signup"
+              }
               replace
               className={`rounded-md px-3 py-2 text-center text-sm font-medium ${
                 isSignup ? "bg-white text-[#1f2933] shadow-sm" : "text-[#6b7480]"
