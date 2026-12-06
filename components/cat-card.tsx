@@ -9,7 +9,8 @@ type CatCardProps = {
   reasons?: string[];
 };
 
-export function CatCard({ cat, score, reasons }: CatCardProps) {
+export async function CatCard({ cat, score, reasons }: CatCardProps) {
+  const age = cat.birth_date ? await calculateAge(cat.birth_date) : null;
   return (
     <Link
       href={`/cats/${cat.id}`}
@@ -38,7 +39,7 @@ export function CatCard({ cat, score, reasons }: CatCardProps) {
         <h3 className="font-semibold text-[#1f2933] group-hover:underline">{cat.name}</h3>
         <p className="mt-0.5 text-sm text-[#6b7480]">
           {cat.breed} · {cat.sex === "male" ? "M" : "F"}
-          {cat.birth_date ? ` · ${calculateAge(cat.birth_date)}` : ""}
+          {age ? ` · ${age}` : ""}
         </p>
         <p className="mt-0.5 text-sm text-[#6b7480]">
           {cat.city}, {cat.state}
