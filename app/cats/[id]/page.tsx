@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Navbar } from "@/components/navbar";
 import { VerificationBadge } from "@/components/status-badge";
+import { MatchRequestForm } from "@/components/match-request-form";
 import { deactivateCatAction } from "@/lib/cats/actions";
 import { getSession } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
@@ -28,18 +29,25 @@ export default async function CatDetailPage({ params }: CatDetailPageProps) {
   const publicPhoto = cat.photo_url;
 
   let viewerCat = null;
+  let myActiveCats = [];
   if (session && !isOwner) {
     const { data: myCats } = await supabase
       .from("cats")
       .select("*")
       .eq("owner_id", session.userId)
       .eq("is_active", true)
-      .order("created_at", { ascending: true })
-      .limit(1);
-    viewerCat = myCats?.[0] ?? null;
+      .order("created_at", { ascending: true });
+    myActiveCats = myCats ?? [];
+    viewerCat = myActiveCats[0] ?? null;
   }
 
   const match = viewerCat ? computeMatchScore(viewerCat, cat) : null;
+  const canRequest =
+    session &&
+    !isOwner &&
+    cat.vaccination_status === "verified" &&
+    cat.is_active &&
+    myActiveCats.length > 0;
 
   return (
     <div className="min-h-screen bg-[#f7f4ef]">
@@ -115,6 +123,21 @@ export default async function CatDetailPage({ params }: CatDetailPageProps) {
                   </p>
                 )}
               </div>
+            ) : null}
+
+            {canRequest ? (
+              <div className="mt-5">
+                <MatchRequestForm toCatId={cat.id} myCats={myActiveCats} />
+              </div>
+            ) : null}
+
+            {session && !isOwner && !canRequest && myActiveCats.length === 0 ? (
+              <p className="mt-5 rounded-lg border border-[#fde68a] bg-[#fef9e7] px-3 py-2 text-sm text-[#92600a]">
+                Add one of your cats to send a match request.{" "}
+                <Link href="/cats/new" className="font-medium underline">
+                  Add a cat
+                </Link>
+              </p>
             ) : null}
 
             {isOwner ? (
