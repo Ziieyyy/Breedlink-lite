@@ -42,10 +42,10 @@ export default function Home() {
           <span className="text-lg font-semibold tracking-tight">BreedLink</span>
         </div>
         <a
-          href="https://github.com/adamzikry870-dev/Breedlink-lite/blob/main/docs/PLAN.md"
+          href="/login"
           className="rounded-full border border-[#d8d0c4] bg-white/70 px-4 py-2 text-sm font-medium transition hover:bg-white"
         >
-          Build plan
+          Log in
         </a>
       </header>
 
@@ -62,18 +62,18 @@ export default function Home() {
             vaccination checks, and match requests that put cat welfare first.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a
-              href="#how-it-works"
-              className="rounded-full bg-[#1f2933] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#374151]"
-            >
-              See how it works
-            </a>
-            <a
-              href="#features"
-              className="rounded-full border border-[#c9c1b5] bg-white/60 px-5 py-3 text-sm font-semibold transition hover:bg-white"
-            >
-              What&apos;s inside
-            </a>
+        <a
+          href="/login?mode=signup"
+          className="rounded-full bg-[#1f2933] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#374151]"
+        >
+          Get started free
+        </a>
+        <a
+          href="/login"
+          className="rounded-full border border-[#c9c1b5] bg-white/60 px-5 py-3 text-sm font-semibold transition hover:bg-white"
+        >
+          Log in
+        </a>
           </div>
           <p className="mt-4 text-sm text-[#6b7280]">
             New web build for the hackathon. Demo accounts and setup live in the
