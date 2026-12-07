@@ -41,7 +41,9 @@ export function RequestNotifications({ userId }: { userId: string }) {
   }, [userId]);
 
   useEffect(() => {
-    void refreshCount();
+    const t = setTimeout(() => {
+      void refreshCount();
+    }, 0);
 
     const supabase = createClient();
 
@@ -79,6 +81,7 @@ export function RequestNotifications({ userId }: { userId: string }) {
       .subscribe();
 
     return () => {
+      clearTimeout(t);
       void supabase.removeChannel(channel);
     };
   }, [userId, pushToast, refreshCount, router]);

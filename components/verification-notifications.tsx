@@ -36,7 +36,9 @@ export function VerificationNotifications() {
   }, []);
 
   useEffect(() => {
-    void refreshCount();
+    const t = setTimeout(() => {
+      void refreshCount();
+    }, 0);
 
     const supabase = createClient();
 
@@ -69,6 +71,7 @@ export function VerificationNotifications() {
       .subscribe();
 
     return () => {
+      clearTimeout(t);
       void supabase.removeChannel(channel);
     };
   }, [pushToast, refreshCount, router]);
