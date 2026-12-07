@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { calculateAge } from "@/lib/cat-utils";
 import { CatIcon } from "@/components/icons";
 import type { Cat } from "@/lib/types";
 
@@ -41,7 +40,6 @@ export function CatCard({ cat, score, reasons }: CatCardProps) {
         <h3 className="font-serif text-lg font-medium text-ink group-hover:underline">{cat.name}</h3>
         <p className="mt-1 text-sm text-muted">
           {cat.breed} · {cat.sex === "male" ? "Male" : "Female"}
-          {cat.birth_date ? ` · ${calculateAge(cat.birth_date)}` : ""}
         </p>
         <p className="mt-0.5 text-sm text-muted">{cat.city}, {cat.state}</p>
         {reasons && reasons.length > 0 ? (

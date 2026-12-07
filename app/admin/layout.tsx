@@ -2,6 +2,7 @@ import Link from "next/link";
 import { logout } from "@/lib/auth/actions";
 import { requireAdmin } from "@/lib/auth/guards";
 import { CatMarkIcon } from "@/components/icons";
+import { VerificationNotifications } from "@/components/verification-notifications";
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   // Server-side gate: every /admin/* page renders inside this layout,
@@ -11,7 +12,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
 
   const navItems = [
     { href: "/admin/overview", label: "Overview" },
-    { href: "/admin/verifications", label: "Verification Queue" },
+    { href: "/admin/verifications", label: "Verification Queue", badge: <VerificationNotifications /> },
     { href: "/admin/verified", label: "Verified Cats" },
     { href: "/admin/rejected", label: "Rejected Cats" },
     { href: "/admin/cats", label: "Cat Management" },
@@ -38,9 +39,10 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
               <Link
                 key={item.href}
                 href={item.href}
-                className="block rounded-md px-3 py-2 text-sm text-muted transition-colors hover:bg-surface-alt hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="flex items-center rounded-md px-3 py-2 text-sm text-muted transition-colors hover:bg-surface-alt hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 {item.label}
+                {item.badge ?? null}
               </Link>
             ))}
           </nav>

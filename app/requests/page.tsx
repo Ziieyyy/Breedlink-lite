@@ -4,6 +4,7 @@ import { RequestCard } from "@/components/request-card";
 import { requireProfile } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 import { MailIcon } from "@/components/icons";
+import type { RequestCat } from "@/components/request-card";
 
 export const instant = false;
 
@@ -23,20 +24,25 @@ export default async function RequestsPage({ searchParams }: RequestsPageProps) 
     .or(`from_owner_id.eq.${session.userId},to_owner_id.eq.${session.userId}`)
     .order("created_at", { ascending: false });
 
-  const all = requests ?? [];
-  const visible = tab === "sent"
-    ? all.filter((r) => r.from_owner_id === session.userId)
-    : all.filter((r) => r.to_owner_id === session.userId);
+  const all = (requests ?? []).filter((r) =>
+    tab === "sent"
+      ? r.from_owner_id === session.userId && !r.dismissed_from
+      : r.to_owner_id === session.userId && !r.dismissed_to
+  );
 
-  const catIds = new Set(all.flatMap((r) => [r.from_cat_id, r.to_cat_id]));
-  const { data: cats } = catIds.size
-    ? await supabase.from("cats").select("*").in("id", [...catIds])
-    : { data: [] as never[] };
-  const catMap = new Map((cats ?? []).map((c) => [c.id, c]));
+  // Unverified cats are hidden by RLS, so fetch request cats through the
+  // security-definer RPC instead of querying the cats table directly.
+  const requestIds = all.map((r) => r.id);
+  const { data: requestCats } = requestIds.length
+    ? await supabase.rpc("get_request_cats", { p_request_ids: requestIds })
+    : { data: [] };
+  const catMap = new Map(
+    ((requestCats ?? []) as RequestCat[]).map((c) => [c.id as string, c])
+  );
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <Navbar email={session.email} />
+      <Navbar email={session.email} userId={session.userId} />
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-8">
         <h1 className="font-serif text-2xl font-medium tracking-tight text-ink">Match requests</h1>
@@ -62,9 +68,9 @@ export default async function RequestsPage({ searchParams }: RequestsPageProps) 
           </Link>
         </div>
 
-        {visible.length > 0 ? (
+        {all.length > 0 ? (
           <div className="space-y-4">
-            {visible.map((request) => (
+            {all.map((request) => (
               <RequestCard
                 key={request.id}
                 request={request}
@@ -87,14 +93,13 @@ export default async function RequestsPage({ searchParams }: RequestsPageProps) 
             </p>
             <Link
               href="/discover"
-              className="mt-4 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="mt-4 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
             >
               Browse Discover
             </Link>
           </div>
         )}
       </main>
-
     </div>
   );
 }

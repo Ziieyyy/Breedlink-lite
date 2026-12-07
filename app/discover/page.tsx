@@ -54,7 +54,7 @@ export default async function DiscoverPage({ searchParams }: DiscoverPageProps) 
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <Navbar email={session.email} />
+      <Navbar email={session.email} userId={session.userId} />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
         <div>

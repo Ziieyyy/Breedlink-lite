@@ -42,6 +42,7 @@ export default async function CatDetailPage({ params }: CatDetailPageProps) {
   }
 
   const match = viewerCat ? computeMatchScore(viewerCat, cat) : null;
+  const age = cat.birth_date ? await calculateAge(cat.birth_date) : null;
   const canRequest =
     session &&
     !isOwner &&
@@ -52,7 +53,7 @@ export default async function CatDetailPage({ params }: CatDetailPageProps) {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       {session ? (
-        <Navbar email={session.email} />
+        <Navbar email={session.email} userId={session.userId} />
       ) : (
         <header className="border-b border-border bg-surface/95">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
@@ -105,7 +106,7 @@ export default async function CatDetailPage({ params }: CatDetailPageProps) {
             <h1 className="font-serif text-3xl font-medium tracking-tight text-ink">{cat.name}</h1>
             <p className="mt-1.5 text-sm text-muted">
               {cat.breed} · {cat.sex === "male" ? "Male" : "Female"}
-              {cat.birth_date ? ` · ${calculateAge(cat.birth_date)}` : ""}
+              {age ? ` · ${age}` : ""}
             </p>
             <p className="mt-0.5 text-sm text-muted">
               {cat.city}, {cat.state}

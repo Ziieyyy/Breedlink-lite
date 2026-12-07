@@ -40,6 +40,8 @@ export type MatchRequest = {
   to_owner_id: string;
   message: string | null;
   status: RequestStatus;
+  dismissed_from: boolean;
+  dismissed_to: boolean;
   created_at: string;
   responded_at: string | null;
 };

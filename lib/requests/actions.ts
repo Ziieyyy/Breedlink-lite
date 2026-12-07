@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "@/lib/auth/guards";
@@ -60,19 +60,55 @@ export async function respondToRequest(formData: FormData): Promise<void> {
   if (!["accepted", "declined", "cancelled"].includes(decision)) return;
 
   const supabase = await createClient();
+  // Only a pending request may transition; final states are terminal so a
+  // declined or cancelled request can never be revived by a crafted POST.
   await supabase
     .from("match_requests")
     .update({
       status: decision,
-      responded_at: decision === "pending" ? null : new Date().toISOString(),
+      responded_at: new Date().toISOString(),
     })
     .eq("id", requestId)
-    // The RLS policies allow the recipient to accept/decline and the sender to cancel.
-    .or(`to_owner_id.eq.${session.userId},from_owner_id.eq.${session.userId}`);
+    .eq("status", "pending")
+    // Only the recipient may accept/decline; only the sender may cancel.
+    .eq(decision === "cancelled" ? "from_owner_id" : "to_owner_id", session.userId);
 
   revalidatePath("/requests");
+  // Re-run the current route so the badge and request status update in place.
+  refresh();
 }
 
-export async function respondActionWrapper(formData: FormData): Promise<void> {
-  await respondToRequest(formData);
+export async function dismissRequest(formData: FormData): Promise<void> {
+  const session = await getSession();
+  if (!session) redirect("/login");
+
+  const requestId = String(formData.get("request_id") ?? "");
+  if (!requestId) return;
+
+  const supabase = await createClient();
+  const isSender = String(formData.get("role") ?? "") === "sender";
+
+  const { data: request } = await supabase
+    .from("match_requests")
+    .select("id, from_owner_id, to_owner_id, dismissed_from, dismissed_to")
+    .eq("id", requestId)
+    .or(`from_owner_id.eq.${session.userId},to_owner_id.eq.${session.userId}`)
+    .single();
+  if (!request) return;
+
+  const dismissedFrom = isSender ? true : request.dismissed_from;
+  const dismissedTo = isSender ? request.dismissed_to : true;
+
+  if (dismissedFrom && dismissedTo) {
+    // Both sides are done with it — delete so the table does not accumulate.
+    await supabase.from("match_requests").delete().eq("id", requestId);
+  } else {
+    await supabase
+      .from("match_requests")
+      .update(isSender ? { dismissed_from: true } : { dismissed_to: true })
+      .eq("id", requestId);
+  }
+
+  revalidatePath("/requests");
+  refresh();
 }

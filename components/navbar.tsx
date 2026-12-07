@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { logout } from "@/lib/auth/actions";
 import { CatMarkIcon } from "@/components/icons";
+import { RequestNotifications } from "@/components/request-notifications";
 
 type NavbarProps = {
   email?: string;
+  userId?: string;
 };
 
 const navLink =
@@ -13,7 +15,7 @@ const navLink =
  * Customer portal navigation. Admins get a separate sidebar layout under /admin
  * — the "Verify" link intentionally no longer appears here.
  */
-export function Navbar({ email }: NavbarProps) {
+export function Navbar({ email, userId }: NavbarProps) {
   return (
     <header className="sticky top-0 z-10 border-b border-border bg-surface/95 backdrop-blur">
       <nav className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3.5">
@@ -34,8 +36,9 @@ export function Navbar({ email }: NavbarProps) {
           <Link href="/discover" className={navLink}>
             Discover
           </Link>
-          <Link href="/requests" className={navLink}>
+          <Link href="/requests" className="inline-flex items-center rounded-md px-3 py-1.5 text-sm text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
             Requests
+            {userId ? <RequestNotifications userId={userId} /> : null}
           </Link>
         </div>
 
