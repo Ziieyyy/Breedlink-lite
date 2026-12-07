@@ -1,12 +1,18 @@
 import { redirect } from "next/navigation";
 import { saveOnboarding } from "@/lib/auth/actions";
 import { getSession } from "@/lib/auth/guards";
+import { CatMarkIcon } from "@/components/icons";
 
 type OnboardingPageProps = {
   searchParams: Promise<{ error?: string }>;
 };
 
 export const instant = false;
+
+const inputClass =
+  "w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted-2 focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/30";
+
+const labelClass = "mb-1 block text-sm font-medium text-ink";
 
 export default async function OnboardingPage({ searchParams }: OnboardingPageProps) {
   const session = await getSession();
@@ -16,25 +22,31 @@ export default async function OnboardingPage({ searchParams }: OnboardingPagePro
   const existing = session.profile ?? undefined;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f7f4ef] px-4 py-10">
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
       <div className="w-full max-w-md">
-        <div className="mb-6 text-center">
-          <h1 className="text-xl font-semibold text-[#1f2933]">Welcome to BreedLink</h1>
-          <p className="mt-1 text-sm text-[#6b7480]">
+        <div className="mb-6 flex flex-col items-center text-center">
+          <span className="mb-3 grid h-9 w-9 place-items-center rounded-md bg-ink text-surface">
+            <CatMarkIcon className="h-5 w-5" />
+          </span>
+          <h1 className="font-serif text-xl font-medium tracking-tight text-ink">Welcome to BreedLink</h1>
+          <p className="mt-1 text-sm text-muted">
             Tell owners who you are — contact details are only shared after an accepted match.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#e3ddd3] bg-white p-6 shadow-sm sm:p-8">
+        <div className="rounded-lg border border-border bg-surface p-6 sm:p-8">
           {params.error ? (
-            <p className="mb-4 rounded-lg border border-[#f3c6c6] bg-[#fdf1f1] px-3 py-2 text-sm text-[#991b1b]">
+            <p
+              role="alert"
+              className="mb-4 rounded-md border border-danger/20 bg-danger-bg px-3 py-2 text-sm text-danger"
+            >
               {params.error}
             </p>
           ) : null}
 
           <form action={saveOnboarding} className="space-y-4">
             <div>
-              <label htmlFor="full_name" className="mb-1 block text-sm font-medium text-[#1f2933]">
+              <label htmlFor="full_name" className={labelClass}>
                 Full name
               </label>
               <input
@@ -44,11 +56,11 @@ export default async function OnboardingPage({ searchParams }: OnboardingPagePro
                 required
                 defaultValue={existing?.full_name ?? ""}
                 autoComplete="name"
-                className="w-full rounded-lg border border-[#d6cfc3] bg-white px-3 py-2 text-sm focus:border-[#7c5cfc] focus:outline-none"
+                className={inputClass}
               />
             </div>
             <div>
-              <label htmlFor="phone" className="mb-1 block text-sm font-medium text-[#1f2933]">
+              <label htmlFor="phone" className={labelClass}>
                 Phone number
               </label>
               <input
@@ -59,11 +71,14 @@ export default async function OnboardingPage({ searchParams }: OnboardingPagePro
                 defaultValue={existing?.phone ?? ""}
                 placeholder="+60 12-345 6789"
                 autoComplete="tel"
-                className="w-full rounded-lg border border-[#d6cfc3] bg-white px-3 py-2 text-sm focus:border-[#7c5cfc] focus:outline-none"
+                className={inputClass}
               />
+              <p className="mt-1 text-xs text-muted-2">
+                Shared with the other owner only after they accept a match.
+              </p>
             </div>
             <div>
-              <label htmlFor="university" className="mb-1 block text-sm font-medium text-[#1f2933]">
+              <label htmlFor="university" className={labelClass}>
                 University
               </label>
               <input
@@ -73,12 +88,13 @@ export default async function OnboardingPage({ searchParams }: OnboardingPagePro
                 required
                 defaultValue={existing?.university ?? ""}
                 placeholder="e.g. Universiti Kebangsaan Malaysia"
-                className="w-full rounded-lg border border-[#d6cfc3] bg-white px-3 py-2 text-sm focus:border-[#7c5cfc] focus:outline-none"
+                autoComplete="organization"
+                className={inputClass}
               />
             </div>
             <button
               type="submit"
-              className="w-full rounded-lg bg-[#1f2933] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#34404d]"
+              className="w-full rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Save and continue
             </button>

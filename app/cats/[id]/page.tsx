@@ -9,6 +9,7 @@ import { getSession } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 import { calculateAge } from "@/lib/cat-utils";
 import { computeMatchScore } from "@/lib/match-score";
+import { CatIcon, CatMarkIcon } from "@/components/icons";
 
 export const instant = false;
 
@@ -25,7 +26,6 @@ export default async function CatDetailPage({ params }: CatDetailPageProps) {
   if (!cat) notFound();
 
   const isOwner = session?.userId === cat.owner_id;
-  const isAdmin = session?.profile?.role === "admin";
   const publicPhoto = cat.photo_url;
 
   let viewerCat = null;
@@ -50,40 +50,51 @@ export default async function CatDetailPage({ params }: CatDetailPageProps) {
     myActiveCats.length > 0;
 
   return (
-    <div className="min-h-screen bg-[#f7f4ef]">
+    <div className="flex min-h-screen flex-col bg-background">
       {session ? (
-        <Navbar email={session.email} isAdmin={isAdmin} />
+        <Navbar email={session.email} />
       ) : (
-        <header className="border-b border-[#e3ddd3] bg-[#f7f4ef]/95">
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-            <Link href="/" className="flex items-center gap-2 font-semibold text-[#1f2933]">
-              <span aria-hidden>🐱</span> BreedLink
+        <header className="border-b border-border bg-surface/95">
+          <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+            <Link
+              href="/"
+              className="flex items-center gap-2 font-serif text-base font-semibold tracking-tight text-ink"
+            >
+              <span className="grid h-7 w-7 place-items-center rounded-md bg-ink text-surface">
+                <CatMarkIcon className="h-4 w-4" />
+              </span>
+              <span className="hidden sm:inline">BreedLink</span>
             </Link>
-            <Link href="/login" className="text-sm font-medium text-[#7c5cfc]">
+            <Link href="/login" className="text-sm font-medium text-accent-hover hover:underline">
               Log in to send a match request
             </Link>
           </div>
         </header>
       )}
 
-      <main className="mx-auto max-w-4xl px-4 py-8">
-        <Link href={isOwner ? "/dashboard" : "/discover"} className="mb-4 inline-block text-sm text-[#7c5cfc]">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-8">
+        <Link
+          href={isOwner ? "/dashboard" : "/discover"}
+          className="mb-4 inline-block text-sm font-medium text-accent-hover hover:underline"
+        >
           ← Back
         </Link>
 
-        <div className="grid gap-6 rounded-2xl border border-[#e3ddd3] bg-white p-6 shadow-sm sm:grid-cols-[220px_1fr]">
+        <div className="grid gap-8 rounded-lg border border-border bg-surface p-6 sm:grid-cols-[260px_1fr] sm:p-8">
           <div>
-            <div className="relative aspect-square overflow-hidden rounded-xl bg-[#efe9df]">
+            <div className="relative aspect-square overflow-hidden rounded-lg bg-surface-alt">
               {publicPhoto ? (
-                <Image src={publicPhoto} alt={cat.name} fill sizes="220px" className="object-cover" />
+                <Image src={publicPhoto} alt={cat.name} fill sizes="260px" className="object-cover" />
               ) : (
-                <div className="flex h-full items-center justify-center text-4xl">🐱</div>
+                <div className="flex h-full items-center justify-center text-muted-2">
+                  <CatIcon className="h-10 w-10" />
+                </div>
               )}
             </div>
             <div className="mt-3 flex items-center gap-2">
               <VerificationBadge status={cat.vaccination_status} />
               {!cat.is_active ? (
-                <span className="rounded-full bg-[#ece7de] px-2.5 py-0.5 text-xs font-medium text-[#5b6470]">
+                <span className="rounded-md bg-chip px-2 py-0.5 text-xs font-medium text-muted">
                   Inactive
                 </span>
               ) : null}
@@ -91,34 +102,34 @@ export default async function CatDetailPage({ params }: CatDetailPageProps) {
           </div>
 
           <div>
-            <h1 className="text-2xl font-semibold text-[#1f2933]">{cat.name}</h1>
-            <p className="mt-1 text-sm text-[#6b7480]">
+            <h1 className="font-serif text-3xl font-medium tracking-tight text-ink">{cat.name}</h1>
+            <p className="mt-1.5 text-sm text-muted">
               {cat.breed} · {cat.sex === "male" ? "Male" : "Female"}
               {cat.birth_date ? ` · ${calculateAge(cat.birth_date)}` : ""}
             </p>
-            <p className="mt-0.5 text-sm text-[#6b7480]">
+            <p className="mt-0.5 text-sm text-muted">
               {cat.city}, {cat.state}
             </p>
 
             {cat.description ? (
-              <p className="mt-4 whitespace-pre-line text-sm leading-6 text-[#4b5563]">{cat.description}</p>
+              <p className="mt-4 whitespace-pre-line text-sm leading-6 text-muted">{cat.description}</p>
             ) : null}
 
             {match ? (
-              <div className="mt-5 rounded-xl bg-[#f6f3ec] p-4">
+              <div className="mt-5 rounded-md border border-accent/30 bg-accent-soft p-4">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium text-[#1f2933]">
+                  <span className="font-medium text-ink">
                     Compatibility with {viewerCat!.name}
                   </span>
-                  <span className="font-semibold text-[#1f2933]">{match.score}%</span>
+                  <span className="font-medium text-accent-hover">{match.score}%</span>
                 </div>
-                <div className="mt-2 h-2 rounded-full bg-[#e7e0d5]">
-                  <div className="h-2 rounded-full bg-[#1f2933]" style={{ width: `${match.score}%` }} />
+                <div className="mt-2 h-1.5 rounded-full bg-surface">
+                  <div className="h-1.5 rounded-full bg-accent" style={{ width: `${match.score}%` }} />
                 </div>
                 {match.reasons.length > 0 ? (
-                  <p className="mt-2 text-xs text-[#6b7480]">{match.reasons.join(" · ")}</p>
+                  <p className="mt-2 text-xs leading-5 text-muted">{match.reasons.join(" · ")}</p>
                 ) : (
-                  <p className="mt-2 text-xs text-[#6b7480]">
+                  <p className="mt-2 text-xs leading-5 text-muted">
                     Different breed and location — a lower, but still possible, match.
                   </p>
                 )}
@@ -132,7 +143,7 @@ export default async function CatDetailPage({ params }: CatDetailPageProps) {
             ) : null}
 
             {session && !isOwner && !canRequest && myActiveCats.length === 0 ? (
-              <p className="mt-5 rounded-lg border border-[#fde68a] bg-[#fef9e7] px-3 py-2 text-sm text-[#92600a]">
+              <p className="mt-5 rounded-md border border-warning/25 bg-warning-bg px-3 py-2 text-sm text-warning">
                 Add one of your cats to send a match request.{" "}
                 <Link href="/cats/new" className="font-medium underline">
                   Add a cat
@@ -141,10 +152,10 @@ export default async function CatDetailPage({ params }: CatDetailPageProps) {
             ) : null}
 
             {isOwner ? (
-              <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#ece7de] pt-4">
+              <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-4">
                 <Link
                   href={`/cats/${cat.id}/edit`}
-                  className="rounded-lg bg-[#1f2933] px-4 py-2 text-sm font-medium text-white hover:bg-[#34404d]"
+                  className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   Edit profile
                 </Link>
@@ -153,13 +164,13 @@ export default async function CatDetailPage({ params }: CatDetailPageProps) {
                     <input type="hidden" name="cat_id" value={cat.id} />
                     <button
                       type="submit"
-                      className="rounded-lg border border-[#d6cfc3] bg-white px-4 py-2 text-sm font-medium text-[#991b1b] hover:bg-[#fdf6f6]"
+                      className="rounded-md border border-danger/30 bg-surface px-4 py-2 text-sm font-medium text-danger transition-colors hover:bg-danger-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       Deactivate
                     </button>
                   </form>
                 ) : null}
-                <p className="text-xs text-[#8a929c]">
+                <p className="text-xs text-muted-2">
                   {cat.vaccination_status === "pending"
                     ? "Waiting for admin verification — hidden from Discover."
                     : cat.vaccination_status === "rejected"
@@ -171,6 +182,7 @@ export default async function CatDetailPage({ params }: CatDetailPageProps) {
           </div>
         </div>
       </main>
+
     </div>
   );
 }

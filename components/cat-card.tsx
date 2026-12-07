@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { calculateAge } from "@/lib/cat-utils";
+import { CatIcon } from "@/components/icons";
 import type { Cat } from "@/lib/types";
 
 type CatCardProps = {
@@ -13,9 +14,9 @@ export function CatCard({ cat, score, reasons }: CatCardProps) {
   return (
     <Link
       href={`/cats/${cat.id}`}
-      className="group flex flex-col overflow-hidden rounded-xl border border-[#e3ddd3] bg-white transition-shadow hover:shadow-md"
+      className="group flex flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-[0_2px_10px_rgba(48,40,32,0.04)] transition-colors hover:border-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      <div className="relative aspect-[4/3] bg-[#efe9df]">
+      <div className="relative aspect-[4/3] bg-surface-alt">
         {cat.photo_url ? (
           <Image
             src={cat.photo_url}
@@ -25,27 +26,30 @@ export function CatCard({ cat, score, reasons }: CatCardProps) {
             className="object-cover"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-5xl">🐱</div>
+          <div className="flex h-full items-center justify-center text-muted">
+            <CatIcon className="h-8 w-8" />
+          </div>
         )}
         {typeof score === "number" ? (
-          <span className="absolute right-2 top-2 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-[#1f2933] shadow-sm">
+          <span className="absolute right-2 top-2 rounded-md bg-surface/95 px-2 py-1 text-xs font-medium text-accent-hover">
             {score}% match
           </span>
         ) : null}
       </div>
 
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="font-semibold text-[#1f2933] group-hover:underline">{cat.name}</h3>
-        <p className="mt-0.5 text-sm text-[#6b7480]">
-          {cat.breed} · {cat.sex === "male" ? "M" : "F"}
+        <h3 className="font-serif text-lg font-medium text-ink group-hover:underline">{cat.name}</h3>
+        <p className="mt-1 text-sm text-muted">
+          {cat.breed} · {cat.sex === "male" ? "Male" : "Female"}
           {cat.birth_date ? ` · ${calculateAge(cat.birth_date)}` : ""}
         </p>
-        <p className="mt-0.5 text-sm text-[#6b7480]">
-          {cat.city}, {cat.state}
-        </p>
+        <p className="mt-0.5 text-sm text-muted">{cat.city}, {cat.state}</p>
         {reasons && reasons.length > 0 ? (
-          <p className="mt-2 line-clamp-1 text-xs text-[#8a929c]">{reasons.join(" · ")}</p>
+          <p className="mt-2 line-clamp-2 text-xs leading-5 text-muted-2">{reasons.join(" · ")}</p>
         ) : null}
+        <p className="mt-3 border-t border-border pt-3 text-sm font-medium text-accent-hover">
+          View profile
+        </p>
       </div>
     </Link>
   );

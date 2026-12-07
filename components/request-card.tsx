@@ -1,6 +1,7 @@
 import { RequestBadge } from "@/components/status-badge";
 import { SubmitButton } from "@/components/submit-button";
 import { respondActionWrapper } from "@/lib/requests/actions";
+import { CheckIcon } from "@/components/icons";
 import type { Cat, MatchRequest } from "@/lib/types";
 
 type RequestCardProps = {
@@ -17,7 +18,7 @@ export async function ContactDetails({ requestId }: { requestId: string }) {
 
   if (!data || data.length === 0) {
     return (
-      <p className="text-xs text-[#8a929c]">
+      <p className="text-xs text-muted-2">
         Contact details appear here once both sides accept.
       </p>
     );
@@ -25,11 +26,14 @@ export async function ContactDetails({ requestId }: { requestId: string }) {
 
   const contact = data[0];
   return (
-    <div className="rounded-lg bg-[#d1fae5]/60 p-3 text-sm">
-      <p className="font-medium text-[#06603a]">Contact details unlocked</p>
-      <p className="mt-1 text-[#1f2933]">{contact.full_name}</p>
-      <p className="text-[#4b5563]">{contact.phone}</p>
-      <p className="text-[#4b5563]">{contact.email}</p>
+    <div className="rounded-md border border-success/20 bg-success-bg p-3 text-sm">
+      <p className="inline-flex items-center gap-1.5 font-medium text-success">
+        <CheckIcon className="h-3.5 w-3.5" />
+        Contact details unlocked
+      </p>
+      <p className="mt-1 text-ink">{contact.full_name}</p>
+      <p className="text-muted">{contact.phone}</p>
+      <p className="text-muted">{contact.email}</p>
     </div>
   );
 }
@@ -39,13 +43,13 @@ export function RequestCard({ request, fromCat, toCat, viewerId }: RequestCardPr
   const isSender = request.from_owner_id === viewerId;
 
   return (
-    <div className="rounded-xl border border-[#e3ddd3] bg-white p-4">
+    <div className="rounded-lg border border-border bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-sm font-semibold text-[#1f2933]">
+          <p className="font-serif text-base font-medium text-ink">
             {fromCat?.name ?? "A cat"} → {toCat?.name ?? "another cat"}
           </p>
-          <p className="text-xs text-[#6b7480]">
+          <p className="mt-0.5 text-xs text-muted">
             {fromCat?.breed} · {toCat?.breed} —{" "}
             {isRecipient ? "sent to you" : "sent by you"}
           </p>
@@ -54,7 +58,7 @@ export function RequestCard({ request, fromCat, toCat, viewerId }: RequestCardPr
       </div>
 
       {request.message ? (
-        <p className="mt-3 rounded-lg bg-[#f6f3ec] px-3 py-2 text-sm text-[#4b5563]">
+        <p className="mt-3 rounded-md bg-surface-alt px-3 py-2 text-sm leading-6 text-muted">
           “{request.message}”
         </p>
       ) : null}
@@ -66,7 +70,7 @@ export function RequestCard({ request, fromCat, toCat, viewerId }: RequestCardPr
             <input type="hidden" name="decision" value="accepted" />
             <SubmitButton
               pendingLabel="Accepting…"
-              className="rounded-lg bg-[#06603a] px-4 py-1.5 text-sm font-medium text-white hover:bg-[#05492e] disabled:opacity-60"
+              className="rounded-md bg-success px-4 py-1.5 text-sm font-medium text-white transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
             >
               Accept
             </SubmitButton>
@@ -76,7 +80,7 @@ export function RequestCard({ request, fromCat, toCat, viewerId }: RequestCardPr
             <input type="hidden" name="decision" value="declined" />
             <SubmitButton
               pendingLabel="Declining…"
-              className="rounded-lg border border-[#d6cfc3] bg-white px-4 py-1.5 text-sm font-medium text-[#991b1b] hover:bg-[#fdf6f6] disabled:opacity-60"
+              className="rounded-md border border-danger/30 bg-surface px-4 py-1.5 text-sm font-medium text-danger transition-colors hover:bg-danger-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
             >
               Decline
             </SubmitButton>
@@ -90,7 +94,7 @@ export function RequestCard({ request, fromCat, toCat, viewerId }: RequestCardPr
           <input type="hidden" name="decision" value="cancelled" />
           <SubmitButton
             pendingLabel="Cancelling…"
-            className="rounded-lg border border-[#d6cfc3] bg-white px-4 py-1.5 text-sm font-medium text-[#5b6470] hover:bg-[#f6f3ec] disabled:opacity-60"
+            className="rounded-md border border-border-strong bg-surface px-4 py-1.5 text-sm font-medium text-muted transition-colors hover:border-ink hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
           >
             Cancel request
           </SubmitButton>

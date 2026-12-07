@@ -21,19 +21,20 @@ export default async function EditCatPage({ params }: EditCatPageProps) {
   if (cat.owner_id !== session.userId) redirect(`/cats/${id}`);
 
   return (
-    <div className="min-h-screen bg-[#f7f4ef]">
-      <Navbar email={session.email} isAdmin={session.profile?.role === "admin"} />
+    <div className="flex min-h-screen flex-col bg-background">
+      <Navbar email={session.email} />
 
-      <main className="mx-auto max-w-2xl px-4 py-8">
-        <h1 className="text-xl font-semibold text-[#1f2933]">Edit {cat.name}</h1>
-        <p className="mt-1 mb-6 text-sm text-[#6b7480]">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-8">
+        <h1 className="font-serif text-2xl font-medium tracking-tight text-ink">Edit {cat.name}</h1>
+        <p className="mt-1 text-sm text-muted">
           Changing the vaccination certificate re-queues the cat for admin verification.
         </p>
 
-        <div className="rounded-2xl border border-[#e3ddd3] bg-white p-6 shadow-sm">
+        <div className="mt-6 rounded-lg border border-border bg-surface p-6">
           <CatForm cat={cat} />
         </div>
       </main>
+
     </div>
   );
 }

@@ -5,12 +5,16 @@ import { requireProfile } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 import { computeMatchScore } from "@/lib/match-score";
 import { BREEDS, STATES } from "@/lib/cats/constants";
+import { SearchIcon } from "@/components/icons";
 
 export const instant = false;
 
 type DiscoverPageProps = {
-  searchParams: Promise<{ breed?: string; sex?: string; state?: string }>;
+  searchParams: Promise<{ breed?: string; sex?: string; state?: string; cat?: string }>;
 };
+
+const selectClass =
+  "rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none";
 
 export default async function DiscoverPage({ searchParams }: DiscoverPageProps) {
   const session = await requireProfile();
@@ -24,7 +28,10 @@ export default async function DiscoverPage({ searchParams }: DiscoverPageProps) 
     .eq("is_active", true)
     .order("created_at", { ascending: true });
 
-  const viewerCat = myCats?.[0] ?? null;
+  const selectableCats = myCats ?? [];
+  const selectedCatId = params.cat ?? "";
+  const viewerCat =
+    selectableCats.find((cat) => cat.id === selectedCatId) ?? selectableCats[0] ?? null;
 
   let query = supabase
     .from("cats")
@@ -46,17 +53,19 @@ export default async function DiscoverPage({ searchParams }: DiscoverPageProps) 
   scored.sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || a.cat.name.localeCompare(b.cat.name));
 
   return (
-    <div className="min-h-screen bg-[#f7f4ef]">
-      <Navbar email={session.email} isAdmin={session.profile?.role === "admin"} />
+    <div className="flex min-h-screen flex-col bg-background">
+      <Navbar email={session.email} />
 
-      <main className="mx-auto max-w-6xl px-4 py-8">
-        <h1 className="text-xl font-semibold text-[#1f2933]">Discover verified cats</h1>
-        <p className="mt-1 text-sm text-[#6b7480]">
-          Every cat here has an admin-verified vaccination certificate.
-        </p>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">
+        <div>
+          <h1 className="font-serif text-2xl font-medium tracking-tight text-ink">Discover verified cats</h1>
+          <p className="mt-0.5 text-sm text-muted">
+            Every cat here has an admin-verified vaccination certificate.
+          </p>
+        </div>
 
         {!viewerCat ? (
-          <p className="mt-4 rounded-lg border border-[#fde68a] bg-[#fef9e7] px-4 py-3 text-sm text-[#92600a]">
+          <p className="mt-4 rounded-md border border-warning/25 bg-warning-bg px-4 py-3 text-sm text-warning">
             Add one of your cats to see compatibility scores.{" "}
             <Link href="/cats/new" className="font-medium underline">
               Add a cat
@@ -64,17 +73,32 @@ export default async function DiscoverPage({ searchParams }: DiscoverPageProps) 
           </p>
         ) : null}
 
-        <form method="get" className="mt-6 flex flex-wrap items-end gap-3">
+        <form method="get" className="mt-6 flex flex-wrap items-end gap-3 border-y border-border py-4">
+          {selectableCats.length > 1 ? (
+            <div>
+              <label htmlFor="cat" className="mb-1 block text-xs font-medium text-muted">
+                Matching for
+              </label>
+              <select
+                id="cat"
+                name="cat"
+                defaultValue={viewerCat?.id ?? ""}
+                className={selectClass}
+                aria-label="Choose which of your cats to match"
+              >
+                {selectableCats.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name} ({cat.breed})
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
           <div>
-            <label htmlFor="breed" className="mb-1 block text-xs font-medium text-[#6b7480]">
+            <label htmlFor="breed" className="mb-1 block text-xs font-medium text-muted">
               Breed
             </label>
-            <select
-              id="breed"
-              name="breed"
-              defaultValue={params.breed ?? ""}
-              className="rounded-lg border border-[#d6cfc3] bg-white px-3 py-2 text-sm"
-            >
+            <select id="breed" name="breed" defaultValue={params.breed ?? ""} className={selectClass}>
               <option value="">All breeds</option>
               {BREEDS.map((breed) => (
                 <option key={breed} value={breed}>
@@ -84,30 +108,20 @@ export default async function DiscoverPage({ searchParams }: DiscoverPageProps) 
             </select>
           </div>
           <div>
-            <label htmlFor="sex" className="mb-1 block text-xs font-medium text-[#6b7480]">
+            <label htmlFor="sex" className="mb-1 block text-xs font-medium text-muted">
               Sex
             </label>
-            <select
-              id="sex"
-              name="sex"
-              defaultValue={params.sex ?? ""}
-              className="rounded-lg border border-[#d6cfc3] bg-white px-3 py-2 text-sm"
-            >
+            <select id="sex" name="sex" defaultValue={params.sex ?? ""} className={selectClass}>
               <option value="">Any</option>
               <option value="male">Male</option>
               <option value="female">Female</option>
             </select>
           </div>
           <div>
-            <label htmlFor="state" className="mb-1 block text-xs font-medium text-[#6b7480]">
+            <label htmlFor="state" className="mb-1 block text-xs font-medium text-muted">
               State
             </label>
-            <select
-              id="state"
-              name="state"
-              defaultValue={params.state ?? ""}
-              className="rounded-lg border border-[#d6cfc3] bg-white px-3 py-2 text-sm"
-            >
+            <select id="state" name="state" defaultValue={params.state ?? ""} className={selectClass}>
               <option value="">All states</option>
               {STATES.map((state) => (
                 <option key={state} value={state}>
@@ -118,18 +132,26 @@ export default async function DiscoverPage({ searchParams }: DiscoverPageProps) 
           </div>
           <button
             type="submit"
-            className="rounded-lg bg-[#1f2933] px-4 py-2 text-sm font-medium text-white hover:bg-[#34404d]"
+            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Filter
           </button>
-          {params.breed || params.sex || params.state ? (
-            <Link href="/discover" className="text-sm text-[#7c5cfc]">
+          {params.breed || params.sex || params.state || params.cat ? (
+            <Link
+              href="/discover"
+              className="pb-2 text-sm font-medium text-accent-hover hover:underline"
+            >
               Clear
             </Link>
           ) : null}
         </form>
 
-        <div className="mt-6">
+        <p className="mt-4 text-sm text-muted-2">
+          {viewerCat ? `Matching for ${viewerCat.name} — ` : ""}
+          {scored.length} {scored.length === 1 ? "cat" : "cats"}
+        </p>
+
+        <div className="mt-4">
           {scored.length > 0 ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {scored.map(({ cat, score, reasons }) => (
@@ -137,12 +159,10 @@ export default async function DiscoverPage({ searchParams }: DiscoverPageProps) 
               ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center rounded-xl border border-dashed border-[#d6cfc3] bg-white px-6 py-12 text-center">
-              <span aria-hidden className="mb-3 text-3xl">
-                🔍
-              </span>
-              <h3 className="text-base font-semibold text-[#1f2933]">No cats match these filters</h3>
-              <p className="mt-1 max-w-sm text-sm text-[#6b7480]">
+            <div className="flex flex-col items-center rounded-lg border border-dashed border-border-strong bg-surface px-6 py-12 text-center">
+              <SearchIcon className="mb-3 h-6 w-6 text-muted-2" />
+              <h3 className="text-base font-medium text-ink">No cats match these filters</h3>
+              <p className="mt-1 max-w-sm text-sm leading-6 text-muted">
                 Try widening the breed or state filter — new verified cats appear here as admins
                 review certificates.
               </p>
@@ -150,6 +170,7 @@ export default async function DiscoverPage({ searchParams }: DiscoverPageProps) 
           )}
         </div>
       </main>
+
     </div>
   );
 }

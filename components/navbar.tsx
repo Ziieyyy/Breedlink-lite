@@ -1,60 +1,55 @@
 import Link from "next/link";
 import { logout } from "@/lib/auth/actions";
+import { CatMarkIcon } from "@/components/icons";
 
 type NavbarProps = {
   email?: string;
-  isAdmin?: boolean;
 };
 
-export function Navbar({ email, isAdmin }: NavbarProps) {
+const navLink =
+  "rounded-md px-3 py-1.5 text-sm text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
+/**
+ * Customer portal navigation. Admins get a separate sidebar layout under /admin
+ * — the "Verify" link intentionally no longer appears here.
+ */
+export function Navbar({ email }: NavbarProps) {
   return (
-    <header className="sticky top-0 z-10 border-b border-[#e3ddd3] bg-[#f7f4ef]/95 backdrop-blur">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <Link href="/dashboard" className="flex items-center gap-2 font-semibold text-[#1f2933]">
-          <span aria-hidden className="text-xl">🐱</span>
+    <header className="sticky top-0 z-10 border-b border-border bg-surface/95 backdrop-blur">
+      <nav className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3.5">
+        <Link
+          href="/dashboard"
+          className="flex items-center gap-2.5 font-serif text-base font-semibold tracking-tight text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <span className="grid h-8 w-8 place-items-center rounded-md bg-ink text-surface">
+            <CatMarkIcon className="h-5 w-5" />
+          </span>
           <span className="hidden sm:inline">BreedLink</span>
         </Link>
 
-        <div className="flex items-center gap-0.5 text-xs sm:gap-2 sm:text-sm">
-          <Link
-            href="/dashboard"
-            className="whitespace-nowrap rounded-md px-2 py-1.5 text-[#4b5563] hover:bg-[#ece7de] sm:px-3"
-          >
+        <div className="flex items-center gap-1 lg:absolute lg:left-1/2 lg:-translate-x-1/2">
+          <Link href="/dashboard" className={navLink}>
             My Cats
           </Link>
-          <Link
-            href="/discover"
-            className="whitespace-nowrap rounded-md px-2 py-1.5 text-[#4b5563] hover:bg-[#ece7de] sm:px-3"
-          >
+          <Link href="/discover" className={navLink}>
             Discover
           </Link>
-          <Link
-            href="/requests"
-            className="whitespace-nowrap rounded-md px-2 py-1.5 text-[#4b5563] hover:bg-[#ece7de] sm:px-3"
-          >
+          <Link href="/requests" className={navLink}>
             Requests
           </Link>
-          {isAdmin ? (
-            <Link
-              href="/admin/verifications"
-              className="whitespace-nowrap rounded-md px-2 py-1.5 font-medium text-[#7c5cfc] hover:bg-[#ece7de] sm:px-3"
-            >
-              Verify
-            </Link>
-          ) : null}
-
-          {email ? (
-            <form action={logout} className="ml-1 flex items-center gap-2 border-l border-[#e3ddd3] pl-3">
-              <span className="hidden max-w-40 truncate text-xs text-[#8a929c] lg:inline">{email}</span>
-              <button
-                type="submit"
-                className="whitespace-nowrap rounded-md border border-[#d6cfc3] bg-white px-2.5 py-1.5 text-xs text-[#4b5563] hover:bg-[#f1ede5] sm:px-3 sm:text-sm"
-              >
-                Sign out
-              </button>
-            </form>
-          ) : null}
         </div>
+
+        {email ? (
+          <form action={logout} className="flex items-center gap-3">
+            <span className="hidden max-w-40 truncate text-xs text-muted-2 lg:inline">{email}</span>
+            <button
+              type="submit"
+              className="rounded-md border border-border-strong bg-surface px-3.5 py-1.5 text-sm font-medium text-muted transition-colors hover:border-accent hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Sign out
+            </button>
+          </form>
+        ) : null}
       </nav>
     </header>
   );

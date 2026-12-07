@@ -3,6 +3,7 @@ import { Navbar } from "@/components/navbar";
 import { RequestCard } from "@/components/request-card";
 import { requireProfile } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
+import { MailIcon } from "@/components/icons";
 
 export const instant = false;
 
@@ -34,25 +35,27 @@ export default async function RequestsPage({ searchParams }: RequestsPageProps) 
   const catMap = new Map((cats ?? []).map((c) => [c.id, c]));
 
   return (
-    <div className="min-h-screen bg-[#f7f4ef]">
-      <Navbar email={session.email} isAdmin={session.profile?.role === "admin"} />
+    <div className="flex min-h-screen flex-col bg-background">
+      <Navbar email={session.email} />
 
-      <main className="mx-auto max-w-3xl px-4 py-8">
-        <h1 className="text-xl font-semibold text-[#1f2933]">Match requests</h1>
+      <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-8">
+        <h1 className="font-serif text-2xl font-medium tracking-tight text-ink">Match requests</h1>
 
-        <div className="mt-4 mb-6 grid grid-cols-2 gap-1 rounded-lg bg-[#f1ede5] p-1">
+        <div className="mt-4 mb-6 grid grid-cols-2 gap-1 rounded-md bg-surface-alt p-1">
           <Link
             href="/requests?tab=received"
-            className={`rounded-md px-3 py-2 text-center text-sm font-medium ${
-              tab === "received" ? "bg-white text-[#1f2933] shadow-sm" : "text-[#6b7480]"
+            aria-current={tab === "received" ? "page" : undefined}
+            className={`rounded px-3 py-2 text-center text-sm font-medium transition-colors ${
+              tab === "received" ? "bg-surface text-ink" : "text-muted hover:text-ink"
             }`}
           >
             Received
           </Link>
           <Link
             href="/requests?tab=sent"
-            className={`rounded-md px-3 py-2 text-center text-sm font-medium ${
-              tab === "sent" ? "bg-white text-[#1f2933] shadow-sm" : "text-[#6b7480]"
+            aria-current={tab === "sent" ? "page" : undefined}
+            className={`rounded px-3 py-2 text-center text-sm font-medium transition-colors ${
+              tab === "sent" ? "bg-surface text-ink" : "text-muted hover:text-ink"
             }`}
           >
             Sent
@@ -72,27 +75,26 @@ export default async function RequestsPage({ searchParams }: RequestsPageProps) 
             ))}
           </div>
         ) : (
-          <div className="flex flex-col items-center rounded-xl border border-dashed border-[#d6cfc3] bg-white px-6 py-12 text-center">
-            <span aria-hidden className="mb-3 text-3xl">
-              💌
-            </span>
-            <h3 className="text-base font-semibold text-[#1f2933]">
+          <div className="flex flex-col items-center rounded-lg border border-dashed border-border-strong bg-surface px-6 py-12 text-center">
+            <MailIcon className="mb-3 h-6 w-6 text-muted-2" />
+            <h3 className="text-base font-medium text-ink">
               {tab === "sent" ? "No requests sent" : "No requests received yet"}
             </h3>
-            <p className="mt-1 max-w-sm text-sm text-[#6b7480]">
+            <p className="mt-1 max-w-sm text-sm leading-6 text-muted">
               {tab === "sent"
                 ? "Browse Discover and send a match request for one of your cats."
                 : "When another owner sends you a match request, it appears here for you to accept or decline."}
             </p>
             <Link
               href="/discover"
-              className="mt-4 rounded-lg bg-[#1f2933] px-4 py-2 text-sm font-medium text-white hover:bg-[#34404d]"
+              className="mt-4 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Browse Discover
             </Link>
           </div>
         )}
       </main>
+
     </div>
   );
 }

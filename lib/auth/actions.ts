@@ -7,13 +7,19 @@ import { createClient } from "@/lib/supabase/server";
 export async function login(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-  const nextPath = String(formData.get("next") ?? "/dashboard");
+  const requestedNext = String(formData.get("next") ?? "");
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) redirect(`/login?error=${encodeURIComponent("Invalid email or password")}`);
 
-  redirect(nextPath.startsWith("/") ? nextPath : "/dashboard");
+  // Admins land in the admin portal unless they explicitly requested
+  // another destination (e.g. a protected page they were sent to).
+  if (!requestedNext && email === "admin@breedlink.example.com") {
+    redirect("/admin/overview");
+  }
+
+  redirect(requestedNext.startsWith("/") ? requestedNext : "/dashboard");
 }
 
 export async function signup(formData: FormData) {
